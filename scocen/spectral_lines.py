@@ -187,7 +187,7 @@ class SpectralLineMeasurer:
         (is_young, classification) : (bool, str)
         """
         try:
-            import eagles as eg
+            from scocen import eagles as eg
         except ImportError:
             raise ImportError(
                 "EAGLES is required for Li youth classification. "
@@ -221,7 +221,7 @@ class SpectralLineMeasurer:
             Age in Myr. Default 15 Myr (approximate Sco-Cen age).
         """
         try:
-            import eagles as eg
+            from scocen import eagles as eg
             return float(
                 eg.AT2EWm(np.array([np.log10(teff)]), np.array([np.log10(age_myr) + 6]))[0]
             )
