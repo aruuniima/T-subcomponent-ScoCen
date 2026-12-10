@@ -217,7 +217,7 @@ class Catalogue:
         Returns self for chaining.
         """
         from .spectral_lines import HA_YOUNG_THRESHOLD
-        import eagles as eg
+        from scocen import eagles as eg
 
         if COL_EW_HA in self.df.columns:
             self.df[COL_HA_YOUNG] = self.df[COL_EW_HA] < HA_YOUNG_THRESHOLD
