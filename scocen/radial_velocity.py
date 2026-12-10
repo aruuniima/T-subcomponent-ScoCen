@@ -299,13 +299,14 @@ class RVPipeline:
         obj_name = hdr.get("OBJECT", "")
 
         # --- bad pixel removal ---
+        # Note: flux <= 0 is NOT included — sky-subtracted spectra
+        # legitimately have negative flux values and this cut removes too much.
         bad = (
             (sigma <= 0)
             | np.isnan(sigma)
             | np.isnan(flux)
-            | (flux <= 0)
             | (sigma > 2 * np.nanmedian(sigma))
-            | (wave_orig < 5900)       # blue end: splice artefacts
+            | (wave_orig < 5900)       # blue end: splice artefacts / air-vac issues
         )
         wave_clean = wave_orig[~bad]
         flux_clean = flux[~bad]
@@ -322,6 +323,12 @@ class RVPipeline:
         wave_log = wave_clean.min() * np.exp(
             np.log(wave_clean.max() / wave_clean.min()) / n_log * np.arange(n_log)
         )
+
+        if len(wave_clean) < 10:
+            raise ValueError(
+                f"Only {len(wave_clean)} clean pixels remain after bad-pixel removal "
+                f"in {Path(path).name} — check the spectrum."
+            )
 
         spl_flux  = InterpolatedUnivariateSpline(wave_clean, flux_clean,  k=3)
         spl_sigma = InterpolatedUnivariateSpline(wave_clean, sigma_clean, k=3)
@@ -839,12 +846,12 @@ class RVPipeline:
                 (6600., 6650.),   # red of Hα, before telluric O2 B
             ]
 
-        wave = spec.wave_orig
-        flux = spec.flux_log_raw   # raw flux before continuum normalisation
+        wave = spec.wave_log       # log-spaced grid
+        flux = spec.flux_log_raw   # raw flux on the same log grid (pre-normalisation)
 
         snr_values = []
         for w0, w1 in windows:
-            m = (wave >= w0) & (wave <= w1) & np.isfinite(flux) & (flux > 0)
+            m = (wave >= w0) & (wave <= w1) & np.isfinite(flux)
             if m.sum() < 20:
                 continue
             f = flux[m]
