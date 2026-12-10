@@ -305,13 +305,30 @@ class RVPipeline:
             (sigma <= 0)
             | np.isnan(sigma)
             | np.isnan(flux)
+            | (flux <= 0)   
             | (sigma > 2 * np.nanmedian(sigma))
             | (wave_orig < 5900)       # blue end: splice artefacts / air-vac issues
         )
         wave_clean = wave_orig[~bad]
         flux_clean = flux[~bad]
         sigma_clean = sigma[~bad]
-
+        # Safety: if flux<=0 leaves too few pixels (bad spectrum / sky-only
+        # detector slice), retry without that cut.
+        if len(wave_clean) < 100:
+            bad_relaxed = (
+                (sigma <= 0)
+                | np.isnan(sigma)
+                | np.isnan(flux)
+                | (sigma > 2 * np.nanmedian(sigma))
+                | (wave_orig < 5900)
+            )
+            wave_clean  = wave_orig[~bad_relaxed]
+            flux_clean  = flux[~bad_relaxed]
+            sigma_clean = sigma[~bad_relaxed]
+            logger.warning(
+                "%s: flux<=0 cut left <100 pixels; retrying without it (%d pixels)",
+                Path(path).name, len(wave_clean),
+            )
         # --- log-wavelength grid ---
         dlambda_factor = np.exp(self.dv_kms / C_KMS)
         n_log = int(
@@ -529,6 +546,30 @@ class RVPipeline:
 
         return coarse_rv, best_offset, peak
 
+    def _correlate_direct(
+        self,
+        obs_flux: np.ndarray,
+        tpl_flux: np.ndarray,
+        mask: np.ndarray,
+        drv: float,
+    ) -> tuple[float, int, float]:
+        """
+        Direct (np.correlate) cross-correlation — which=2 in real_one.py.
+        Used as a second pass on the best template to refine the coarse RV
+        before the MLN fine fit.
+        """
+        cor = np.correlate(obs_flux * mask, tpl_flux * mask, mode="same")
+        cor_norm = cor / np.sqrt(np.sum((tpl_flux * mask) ** 2))
+
+        center = len(cor_norm) // 2
+        sw = self.search_width_pix
+        window = cor_norm[center - sw : center + sw]
+        best_offset = int(np.argmax(window)) - sw
+        coarse_rv   = best_offset * drv
+        peak        = float(np.max(window))
+
+        return coarse_rv, best_offset, peak
+        
     # ------------------------------------------------------------------
     # Maximum-likelihood fine fit
     # ------------------------------------------------------------------
@@ -777,6 +818,12 @@ class RVPipeline:
             "Best template: %s  peak=%.4f  coarse RV=%.2f km/s",
             Path(best_template_file).name, best_peak,
             best_coarse_rv + spec.rv_corr,
+        )
+        
+        # Second CCF pass on best template using np.correlate (which=2 in
+        # real_one.py) to get a more accurate coarse starting point for MLN.
+        coarse_rv_refined, _, _ = self._correlate_direct(
+            spec.flux_log, best_tpl_flux, mask, drv
         )
 
         # fine fit on best template
