@@ -76,8 +76,10 @@ class RVResult:
     """Result of a single-spectrum RV measurement."""
     spec_file: str
     rv: float                        # barycentric-corrected RV, km/s
-    rv_err: float                    # 1-sigma uncertainty, km/s
-    teff_best: Optional[float]       # temperature of the best-matching template, K
+    rv_err: float                    # 1-sigma uncertainty, km/s (chi2-scaled)
+    rv_err_formal: float = np.nan    # formal (pre-chi2-scaling) uncertainty, km/s
+    chi2_scale: float = 1.0          # factor applied to rv_err: sqrt(chi2 * c/dv/R)
+    teff_best: Optional[float] = None
     sky_correction: float = 0.0      # applied sky-line correction, km/s
     used_mln_fallback: bool = False  # True if MLN profile-likelihood fallback was used
     snr: Optional[float] = None      # continuum SNR per pixel (see _calculate_snr)
@@ -170,12 +172,14 @@ class RVPipeline:
         """
         spec = self._read_spectrum(spectrum_path)
         mask = self._build_mask(spec.wave_log)
-        rv, rv_err, teff_best, used_mln = self._fit_all_templates(spec, mask)
+        rv, rv_err, rv_err_formal, chi2_scale, teff_best, used_mln = self._fit_all_templates(spec, mask)
         snr = self._calculate_snr(spec)
         return RVResult(
             spec_file=str(Path(spectrum_path).name),
-            rv=rv,          # rv_corr already added inside _fit_all_templates
+            rv=rv,
             rv_err=rv_err,
+            rv_err_formal=rv_err_formal,
+            chi2_scale=chi2_scale,
             teff_best=teff_best,
             used_mln_fallback=used_mln,
             snr=snr,
@@ -450,7 +454,7 @@ class RVPipeline:
         tpl_flux_log = interp(target_wave)
 
         # normalise template the same way as the observed spectrum
-        tpl_flux_norm, _, _sigma = self._smooth_normalise(target_wave, tpl_flux_log)
+        tpl_flux_norm, _ = self._smooth_normalise(target_wave, tpl_flux_log)[:2]
 
         return tpl_flux_norm, teff
 
@@ -691,7 +695,21 @@ class RVPipeline:
             used_profile = True
 
         rv_kms = x * drv + rv_corr
-        return rv_kms, float(rv_sigma) if np.isfinite(rv_sigma) else np.nan, used_profile
+
+        # Chi2-based error scaling (from MASTER_parallel_new.py):
+        # scale the formal uncertainty by how well the best-fit model
+        # actually fits the data, assuming R=7000.
+        shifted_final = _shifted_model(x)
+        chi2 = float(np.mean(
+            (obs_flux[cur_mask] - shifted_final[cur_mask]) ** 2
+            / errors[cur_mask] ** 2
+        ))
+        chi2_scale = float(np.sqrt(max(chi2, 1.0) * C_KMS / self.dv_kms / self.resolving_power))
+
+        rv_sigma_formal = float(rv_sigma) if np.isfinite(rv_sigma) else np.nan
+        rv_sigma_scaled = rv_sigma_formal * chi2_scale if np.isfinite(rv_sigma_formal) else np.nan
+
+        return rv_kms, rv_sigma_scaled, rv_sigma_formal, chi2_scale, used_profile
 
     # ------------------------------------------------------------------
     # Main template loop
@@ -754,7 +772,7 @@ class RVPipeline:
         )
 
         # fine fit on best template
-        rv_kms, rv_err, used_profile = self._refine_rv_with_mln(
+        rv_kms, rv_err, rv_err_formal, chi2_scale, used_profile = self._refine_rv_with_mln(
             best_tpl_flux,
             spec.flux_log,
             spec.sigma_log,
@@ -764,7 +782,7 @@ class RVPipeline:
             spec.rv_corr,
         )
 
-        return rv_kms, rv_err, best_teff, used_profile
+        return rv_kms, rv_err, rv_err_formal, chi2_scale, best_teff, used_profile
 
     # ------------------------------------------------------------------
     # Batch helpers
