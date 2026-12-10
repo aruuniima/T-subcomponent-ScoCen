@@ -1,7 +1,7 @@
 """
 Figure 14 — reconstructed structure
 ============================================================
-Reproduce Figure 14 of Srivastava et al. (2026).
+Reproduce Figure 14 of Arunima et al. (2026).
 
 Usage
 -----

@@ -1,7 +1,7 @@
 """
 Figure 1 — spatial distribution
 ============================================================
-Reproduce Figure 1 of Srivastava et al. (2026).
+Reproduce Figure 1 of Arunima et al. (2026).
 
 Usage
 -----

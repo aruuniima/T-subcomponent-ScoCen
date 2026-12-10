@@ -1,7 +1,7 @@
 """
 Figure 5 — gaia vs wifes rv
 ============================================================
-Reproduce Figure 5 of Srivastava et al. (2026).
+Reproduce Figure 5 of Arunima et al. (2026).
 
 Usage
 -----

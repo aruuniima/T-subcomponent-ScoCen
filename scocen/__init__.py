@@ -1,5 +1,5 @@
 """
-scocen — code for Srivastava et al. (2026)
+scocen — code for Arunima et al. (2026)
 
 'Kinematic age of the T subcomponent of Scorpius-Centaurus
 and implications for the PDS 70 planetary system'

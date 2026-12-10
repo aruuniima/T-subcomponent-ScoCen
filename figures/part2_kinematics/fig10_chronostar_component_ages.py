@@ -1,7 +1,7 @@
 """
 Figure 10 — chronostar component ages
 ============================================================
-Reproduce Figure 10 of Srivastava et al. (2026).
+Reproduce Figure 10 of Arunima et al. (2026).
 
 Usage
 -----

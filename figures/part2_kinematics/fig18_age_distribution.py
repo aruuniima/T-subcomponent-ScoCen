@@ -1,7 +1,7 @@
 """
 Figure 18 — age distribution
 ============================================================
-Reproduce Figure 18 of Srivastava et al. (2026).
+Reproduce Figure 18 of Arunima et al. (2026).
 
 Usage
 -----

@@ -1,7 +1,7 @@
 """
 Figure 17 — rotation
 ============================================================
-Reproduce Figure 17 of Srivastava et al. (2026).
+Reproduce Figure 17 of Arunima et al. (2026).
 
 Usage
 -----

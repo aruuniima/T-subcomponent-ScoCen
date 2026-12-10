@@ -1,7 +1,7 @@
 """
 Figure 15 — velocity gradients
 ============================================================
-Reproduce Figure 15 of Srivastava et al. (2026).
+Reproduce Figure 15 of Arunima et al. (2026).
 
 Usage
 -----

@@ -4,7 +4,7 @@ scocen.spectral_lines
 Measure Hα and Li I 6708 Å equivalent widths from WiFeS spectra, and
 classify stars as 'young' using the thresholds from the paper.
 
-Paper reference: Section 2.3 of Srivastava et al. (2026).
+Paper reference: Section 2.3 of Arunima et al. (2026).
 
 Classes
 -------

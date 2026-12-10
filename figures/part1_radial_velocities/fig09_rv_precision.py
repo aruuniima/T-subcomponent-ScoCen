@@ -1,7 +1,7 @@
 """
 Figure 9 — rv precision
 ============================================================
-Reproduce Figure 9 of Srivastava et al. (2026).
+Reproduce Figure 9 of Arunima et al. (2026).
 
 Usage
 -----

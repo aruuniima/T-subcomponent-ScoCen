@@ -1,7 +1,7 @@
 """
 Figure 6 — repeat epochs
 ============================================================
-Reproduce Figure 6 of Srivastava et al. (2026).
+Reproduce Figure 6 of Arunima et al. (2026).
 
 Usage
 -----

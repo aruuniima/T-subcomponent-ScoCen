@@ -1,7 +1,7 @@
 """
 Figure 13 — membership map
 ============================================================
-Reproduce Figure 13 of Srivastava et al. (2026).
+Reproduce Figure 13 of Arunima et al. (2026).
 
 Usage
 -----

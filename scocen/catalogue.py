@@ -3,7 +3,7 @@ scocen.catalogue
 ================
 Assemble and clean the master stellar catalogue (Table 1 of the paper).
 
-Paper reference: Section 2 of Srivastava et al. (2026).
+Paper reference: Section 2 of Arunima et al. (2026).
 
 Wraps the logic from clean_everything_up.py and final_combine_multiple_obs.py.
 

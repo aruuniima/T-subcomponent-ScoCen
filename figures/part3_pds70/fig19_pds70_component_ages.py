@@ -1,7 +1,7 @@
 """
 Figure 19 — pds70 component ages
 ============================================================
-Reproduce Figure 19 of Srivastava et al. (2026).
+Reproduce Figure 19 of Arunima et al. (2026).
 
 Usage
 -----

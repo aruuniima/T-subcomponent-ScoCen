@@ -1,7 +1,7 @@
 """
 Figure 2 — colour magnitude
 ============================================================
-Reproduce Figure 2 of Srivastava et al. (2026).
+Reproduce Figure 2 of Arunima et al. (2026).
 
 Usage
 -----

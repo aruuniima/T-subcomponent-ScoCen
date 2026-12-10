@@ -1,7 +1,7 @@
 """
 Figure 8 — teff distribution
 ============================================================
-Reproduce Figure 8 of Srivastava et al. (2026).
+Reproduce Figure 8 of Arunima et al. (2026).
 
 Usage
 -----

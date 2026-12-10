@@ -9,7 +9,7 @@ description = "Code for 'Kinematic age of the T subcomponent of Sco-Cen and impl
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Arunima Srivastava" },
+    { name = "Arunima Arunima" },
 ]
 requires-python = ">=3.9"
 dependencies = [

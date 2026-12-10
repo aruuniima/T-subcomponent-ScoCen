@@ -1,7 +1,7 @@
 """
 Figure 7 — halpha li correlation
 ============================================================
-Reproduce Figure 7 of Srivastava et al. (2026).
+Reproduce Figure 7 of Arunima et al. (2026).
 
 Usage
 -----

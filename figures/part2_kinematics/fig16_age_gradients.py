@@ -1,7 +1,7 @@
 """
 Figure 16 — age gradients
 ============================================================
-Reproduce Figure 16 of Srivastava et al. (2026).
+Reproduce Figure 16 of Arunima et al. (2026).
 
 Usage
 -----

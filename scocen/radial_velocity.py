@@ -5,7 +5,7 @@ Radial-velocity measurement from WiFeS spectra via template cross-correlation
 (CCF) with a maximum-likelihood-narrowing (MLN) uncertainty fallback, plus
 sky-line correction.
 
-Paper reference: Section 2 of Srivastava et al. (2026).
+Paper reference: Section 2 of Arunima et al. (2026).
 
 Classes
 -------

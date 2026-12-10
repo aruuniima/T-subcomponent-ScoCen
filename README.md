@@ -6,7 +6,7 @@
 Code and electronic tables for the paper:
 
 > **Kinematic age of the T subcomponent of Scorpius-Centaurus and implications for the PDS 70 planetary system**  
-> Srivastava et al. (2026)  
+> Arunima et al. (2026)  
 > [arXiv:2610.25987](https://arxiv.org/abs/2610.25987)
 
 ---
@@ -170,7 +170,7 @@ If you use this code, please cite:
 @article{srivastava2026scocen,
   title   = {Kinematic age of the {T} subcomponent of {Scorpius-Centaurus}
              and implications for the {PDS~70} planetary system},
-  author  = {Srivastava, Arunima and others},
+  author  = {Arunima, Arunima and others},
   journal = {arXiv preprint arXiv:2610.25987},
   year    = {2026},
 }
@@ -180,4 +180,4 @@ If you use this code, please cite:
 
 ## Contact
 
-Arunima Srivastava — for raw data requests or questions about the code.
+Arunima Arunima — for raw data requests or questions about the code.

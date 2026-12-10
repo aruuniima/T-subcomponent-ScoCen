@@ -1,7 +1,7 @@
 """
 Figure 11 — background classification
 ============================================================
-Reproduce Figure 11 of Srivastava et al. (2026).
+Reproduce Figure 11 of Arunima et al. (2026).
 
 Usage
 -----

@@ -1,7 +1,7 @@
 """
 Figure 12 — component decomposition
 ============================================================
-Reproduce Figure 12 of Srivastava et al. (2026).
+Reproduce Figure 12 of Arunima et al. (2026).
 
 Usage
 -----
