@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb.bak
+
+# Data and spectra (too large for git)
+ScoCen/UT-*/
+*.fits
+*.fts
+*.cube.fits
+*.h5
+*.hdf5
+data/chronostar_input_*.csv
+
+# Plots output
+figures/**/*.pdf
+figures/**/*.png
+figures/**/*.eps
+
+# macOS
+.DS_Store
+._*
+
+# Logs
+*.log
+processed_stars.txt

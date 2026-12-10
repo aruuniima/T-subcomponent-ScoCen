@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "scocen"
+version = "1.0.0"
+description = "Code for 'Kinematic age of the T subcomponent of Sco-Cen and implications for PDS 70'"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Arunima Srivastava" },
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=1.5",
+    "astropy>=5.3",
+    "matplotlib>=3.6",
+    "h5py>=3.8",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyter", "ipykernel"]
+dev = ["pytest", "black", "ruff"]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2610.25987"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scocen*"]
