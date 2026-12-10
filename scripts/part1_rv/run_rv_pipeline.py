@@ -153,14 +153,15 @@ def build_input_list(args: argparse.Namespace) -> list[tuple[str, str]]:
 # ---------------------------------------------------------------------------
 # Per-spectrum worker (runs in child process)
 # ---------------------------------------------------------------------------
-# Pipeline is constructed once per worker via initialiser to avoid pickling it
+# Pipeline and diag_dir constructed once per worker via initialiser
 _pipeline: RVPipeline | None = None
-_args_global: argparse.Namespace | None = None
+_diag_dir: str = ""
 
 
-def _init_worker(template_dir: str, dv_kms: float) -> None:
-    global _pipeline
+def _init_worker(template_dir: str, dv_kms: float, diag_dir: str) -> None:
+    global _pipeline, _diag_dir
     _pipeline = RVPipeline(template_dir=template_dir, dv_kms=dv_kms)
+    _diag_dir = diag_dir
 
 
 def process_one_spectrum(job: tuple[str, str]) -> dict | None:
@@ -175,7 +176,7 @@ def process_one_spectrum(job: tuple[str, str]) -> dict | None:
         # --- diagnostic plots ---
         # (Pipeline internals not re-exposed here; plots saved inside measure()
         #  when plot=True — for now we save a simple SNR check plot)
-        diag_dir = _args_global.diag_dir
+        diag_dir = _diag_dir
         fig, ax = plt.subplots(figsize=(4, 3))
         ax.set_title(
             f"{target_id}\nRV={result.rv:.2f}±{result.rv_err:.2f} km/s  "
@@ -237,12 +238,8 @@ def main() -> None:
     with Pool(
         processes=n_workers,
         initializer=_init_worker,
-        initargs=(args.template_dir, args.dv_kms),
+        initargs=(args.template_dir, args.dv_kms, args.diag_dir),
     ) as pool:
-        # Store args globally so the worker can access diag_dir
-        global _args_global
-        _args_global = args
-
         for result in pool.imap_unordered(process_one_spectrum, todo):
             if result is not None:
                 append_result(args.output, result)
