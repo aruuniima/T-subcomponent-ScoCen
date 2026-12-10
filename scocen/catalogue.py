@@ -63,6 +63,7 @@ COL_HA_YOUNG   = "ha_young"
 COL_LI_YOUNG   = "li_young"
 COL_HIGH_RUWE  = "high_ruwe"
 COL_SB_FLAG    = "possible_sb"
+COL_SNR        = "snr"
 
 # RUWE threshold for flagging potential binaries / astrometric noise
 RUWE_THRESHOLD = 1.4
@@ -150,6 +151,10 @@ class Catalogue:
             COL_RUWE, COL_PMRA, COL_PMDEC, COL_DIST_PC, COL_G_ABS,
         ]
 
+        # For SNR: take the median across epochs (it's a property of the
+        # spectrum, not an averaged measurement, so weighted mean isn't right)
+        snr_col_present = COL_SNR in self.df.columns
+
         rows = []
         for target_id, group in self.df.groupby(COL_TARGET):
             row: dict = {c: group[c].iloc[0] for c in static_cols if c in group.columns}
@@ -169,6 +174,9 @@ class Catalogue:
             if COL_TEFF in group.columns and COL_RV_ERR in group.columns:
                 best_idx = group[COL_RV_ERR].idxmin()
                 row[COL_TEFF] = group.loc[best_idx, COL_TEFF]
+            # SNR: median across epochs
+            if snr_col_present:
+                row[COL_SNR] = float(np.nanmedian(group[COL_SNR].values))
             rows.append(row)
 
         self.df = pd.DataFrame(rows)
@@ -203,12 +211,13 @@ class Catalogue:
         Assign ha_young and li_young boolean columns based on measured EWs.
 
         Uses the thresholds from Section 2.3 of the paper:
-          - Hα young: ew_ha < 0 (emission)
-          - Li young: ew_li_mA above the Teff-dependent boundary
+          - Hα young: ew_ha < -3 Å (WTTS/active emission)
+          - Li young: ew_li_mA above the EAGLES Teff-dependent 50 Myr boundary
 
         Returns self for chaining.
         """
-        from .spectral_lines import HA_YOUNG_THRESHOLD, _LI_YOUNG_TEFF, _LI_YOUNG_EW
+        from .spectral_lines import HA_YOUNG_THRESHOLD
+        import eagles as eg
 
         if COL_EW_HA in self.df.columns:
             self.df[COL_HA_YOUNG] = self.df[COL_EW_HA] < HA_YOUNG_THRESHOLD
@@ -216,16 +225,50 @@ class Catalogue:
             logger.warning("Hα EW column not found — skipping Hα youth classification")
 
         if COL_EW_LI in self.df.columns and COL_TEFF in self.df.columns:
-            thresholds = np.interp(
-                self.df[COL_TEFF].values,
-                _LI_YOUNG_TEFF,
-                _LI_YOUNG_EW,
-            )
-            self.df[COL_LI_YOUNG] = self.df[COL_EW_LI].values > thresholds
+            thresholds = np.array([
+                eg.AT2EWm(np.array([np.log10(t)]), 6 + np.log10(50))[0]
+                for t in self.df[COL_TEFF].values
+            ])
+            # Also require > 2σ detection
+            if COL_EW_LI_ERR in self.df.columns:
+                det_sigma = self.df[COL_EW_LI].values / self.df[COL_EW_LI_ERR].values
+                self.df[COL_LI_YOUNG] = (
+                    (self.df[COL_EW_LI].values > thresholds) & (det_sigma >= 2)
+                )
+            else:
+                self.df[COL_LI_YOUNG] = self.df[COL_EW_LI].values > thresholds
         else:
             logger.warning("Li EW or Teff column not found — skipping Li youth classification")
 
         return self
+
+    def snr_summary(self) -> dict:
+        """
+        Return a summary of the SNR distribution across the sample.
+        Useful for quoting in the paper (e.g. referee response to 'state SNR range').
+
+        Returns
+        -------
+        dict with keys: min, max, median, mean, p16, p84
+            All values are per-pixel continuum SNR.
+        """
+        if COL_SNR not in self.df.columns:
+            raise ValueError("No SNR column found — run the RV pipeline with SNR enabled first.")
+        snr = self.df[COL_SNR].dropna()
+        summary = {
+            "min":    float(snr.min()),
+            "max":    float(snr.max()),
+            "median": float(snr.median()),
+            "mean":   float(snr.mean()),
+            "p16":    float(np.percentile(snr, 16)),
+            "p84":    float(np.percentile(snr, 84)),
+            "n":      int(len(snr)),
+        }
+        logger.info(
+            "SNR: min=%.0f  median=%.0f  max=%.0f  (N=%d spectra)",
+            summary["min"], summary["median"], summary["max"], summary["n"],
+        )
+        return summary
 
     def remove_target(self, target_id: str) -> "Catalogue":
         """Remove a target by its target_id."""
