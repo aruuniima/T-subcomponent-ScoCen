@@ -450,7 +450,7 @@ class RVPipeline:
         tpl_flux_log = interp(target_wave)
 
         # normalise template the same way as the observed spectrum
-        tpl_flux_norm, _ = self._smooth_normalise(target_wave, tpl_flux_log)[:2]
+        tpl_flux_norm, _, _sigma = self._smooth_normalise(target_wave, tpl_flux_log)
 
         return tpl_flux_norm, teff
 
