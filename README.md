@@ -37,7 +37,7 @@ pip install -e .
 
 **External dependency — Chronostar** (Part 2):  
 Chronostar must be installed separately. It is publicly available at  
-https://github.com/mikeireland/chronostar  
+https://github.com/tcrundall/chronostar-tng
 Follow the installation instructions there before running any Part 2 scripts.
 
 ---
@@ -157,7 +157,7 @@ python figures/part1_radial_velocities/fig05_gaia_vs_wifes_rv.py
 
 - Python >= 3.9
 - numpy, scipy, pandas, astropy, matplotlib, h5py, tqdm
-- [Chronostar](https://github.com/mikeireland/chronostar) (Part 2 only)
+- [Chronostar](https://github.com/tcrundall/chronostar-tng) (Part 2 only)
 - [EAGLES](https://github.com/robdjeff/eagles) — bundled as `scocen/eagles.py` with attribution (Jeffries et al. 2023)
 
 ---
@@ -167,13 +167,23 @@ python figures/part1_radial_velocities/fig05_gaia_vs_wifes_rv.py
 If you use this code, please cite:
 
 ```bibtex
-@article{srivastava2026scocen,
-  title   = {Kinematic age of the {T} subcomponent of {Scorpius-Centaurus}
-             and implications for the {PDS~70} planetary system},
-  author  = {Arunima, Arunima and others},
-  journal = {arXiv preprint arXiv:2610.25987},
-  year    = {2026},
+@ARTICLE{2026arXiv261025987A,
+       author = {{Arunima}, Arunima and {Ireland}, Mike and {Krumholz}, Mark},
+        title = "{Kinematic structure and age of a Scorpius--Centaurus subcomponent: implications for PDS 70 planetary system}",
+      journal = {arXiv e-prints},
+     keywords = {Solar and Stellar Astrophysics, Earth and Planetary Astrophysics, Astrophysics of Galaxies},
+         year = 2026,
+        month = oct,
+          eid = {arXiv:2610.25987},
+        pages = {arXiv:2610.25987},
+archivePrefix = {arXiv},
+       eprint = {2610.25987},
+ primaryClass = {astro-ph.SR},
+       adsurl = {https://scixplorer.org/abs/2026arXiv261025987A},
+      adsnote = {Provided by the SAO/NASA Astrophysics Data System}
 }
+
+
 ```
 
 ---
