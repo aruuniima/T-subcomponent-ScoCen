@@ -49,7 +49,7 @@ The following are included in `tables/` and require no raw data to use:
 See https://github.com/PyWiFeS/pywifes
 
 **Chronostar** — used for kinematic age modelling.  
-See https://github.com/mikeireland/chronostar  
+See https://github.com/tcrundall/chronostar-tng  
 Install before running any Part 2 scripts.
 
 **EAGLES** — lithium age code (Jeffries et al. 2023).  
